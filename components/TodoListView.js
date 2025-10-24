@@ -1,0 +1,298 @@
+import { navigate } from '../app.js';
+import { getList, updateList, deleteList } from '../storage.js';
+import './TodoItem.js';
+
+class TodoListView extends HTMLElement {
+    constructor() {
+        super();
+        this.attachShadow({ mode: 'open' });
+        this._listId = null;
+        this.draggedItemId = null;
+
+        this.shadowRoot.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.id === 'new-item-text') {
+                this.addItem();
+            }
+        });
+
+        this.shadowRoot.addEventListener('click', (e) => {
+            if (e.target.id === 'add-item-btn') {
+                this.addItem();
+            } else if (e.target.id === 'edit-list-name-btn') {
+                this.enterListNameEditMode();
+            } else if (e.target.id === 'delete-list-btn') {
+                this.deleteList();
+            } else if (e.target.id === 'back-to-lists') {
+                e.preventDefault();
+                navigate('/');
+            }
+        });
+
+        this.shadowRoot.addEventListener('item-toggle', (e) => {
+            this.toggleItem(e.detail);
+        });
+
+        this.shadowRoot.addEventListener('item-updated', (e) => {
+            const { itemId, newText } = e.detail;
+            this.updateItemText(itemId, newText);
+        });
+
+        this.shadowRoot.addEventListener('item-deleted', (e) => {
+            this.deleteItem(e.detail);
+        });
+
+        // Drag and drop listeners
+        this.shadowRoot.addEventListener('dragstart', this.handleDragStart.bind(this));
+        this.shadowRoot.addEventListener('dragover', this.handleDragOver.bind(this));
+        this.shadowRoot.addEventListener('dragleave', this.handleDragLeave.bind(this));
+        this.shadowRoot.addEventListener('drop', this.handleDrop.bind(this));
+        this.shadowRoot.addEventListener('dragend', this.handleDragEnd.bind(this));
+    }
+
+    static get observedAttributes() {
+        return ['list-id'];
+    }
+
+    attributeChangedCallback(name, oldValue, newValue) {
+        if (name === 'list-id') {
+            this._listId = newValue;
+            this.render();
+        }
+    }
+
+    connectedCallback() {
+        this.render();
+        this.shadowRoot.getElementById('new-item-text').focus();
+    }
+
+    render() {
+        const list = getList(this._listId);
+
+        if (!list) {
+            this.shadowRoot.innerHTML = `<p>List not found.</p>`;
+            return;
+        }
+
+        const pendingItems = list.items.filter(item => !item.completed);
+        const completedItems = list.items.filter(item => item.completed);
+
+        this.shadowRoot.innerHTML = `
+            <style>
+                :host {
+                    display: block;
+                }
+                #back-to-lists {
+                    display: inline-block;
+                    margin-bottom: 1rem;
+                    color: #007bff;
+                    text-decoration: none;
+                    cursor: pointer;
+                }
+                #back-to-lists:hover {
+                    text-decoration: underline;
+                }
+                .add-item {
+                    display: flex;
+                    gap: 10px;
+                    margin-bottom: 1rem;
+                }
+                .title-container {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+                .icons {
+                    display: flex;
+                    gap: 10px;
+                }
+                #edit-list-name-btn, #delete-list-btn {
+                    visibility: hidden;
+                    cursor: pointer;
+                    fill: #888;
+                }
+                .title-container:hover #edit-list-name-btn, .title-container:hover #delete-list-btn {
+                    visibility: visible;
+                }
+                h1 {
+                    margin: 0.67em 0;
+                }
+                .list-name-input {
+                    font-size: 2em;
+                    font-weight: bold;
+                    border: none;
+                    padding: 0;
+                    margin: 0.67em 0;
+                }
+                h2 {
+                    margin-top: 2rem;
+                }
+                .dragging {
+                    opacity: 0.5;
+                }
+                .drag-over {
+                    background-color: #f0f0f0;
+                }
+            </style>
+            <div>
+                <a href="/" id="back-to-lists">&larr; Back to Lists</a>
+                <div class="title-container">
+                    <h1>${list.name}</h1>
+                    <div class="icons">
+                        <svg id="edit-list-name-btn" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t27 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
+                        <svg id="delete-list-btn" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                    </div>
+                </div>
+                <div class="add-item">
+                    <input type="text" id="new-item-text" placeholder="Add a new item">
+                    <button id="add-item-btn">Add</button>
+                </div>
+                <div id="pending-items">
+                    ${pendingItems.map(item => `<todo-item item-id="${item.id}" text="${item.text}" ${item.completed ? 'checked' : ''}></todo-item>`).join('')}
+                </div>
+                ${completedItems.length > 0 ? `
+                    <h2>Completed</h2>
+                    <div id="completed-items">
+                        ${completedItems.map(item => `<todo-item item-id="${item.id}" text="${item.text}" ${item.completed ? 'checked' : ''}></todo-item>`).join('')}
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }
+
+    handleDragStart(e) {
+        const target = e.target.closest('todo-item');
+        if (target) {
+            this.draggedItemId = target.getAttribute('item-id');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', this.draggedItemId);
+            setTimeout(() => {
+                target.classList.add('dragging');
+            }, 0);
+        }
+    }
+
+    handleDragOver(e) {
+        e.preventDefault();
+        const target = e.target.closest('todo-item');
+        if (target && target.getAttribute('item-id') !== this.draggedItemId) {
+            target.classList.add('drag-over');
+        }
+    }
+
+    handleDragLeave(e) {
+        const target = e.target.closest('todo-item');
+        if (target) {
+            target.classList.remove('drag-over');
+        }
+    }
+
+    handleDrop(e) {
+        e.preventDefault();
+        const target = e.target.closest('todo-item');
+        if (target) {
+            target.classList.remove('drag-over');
+            const droppedOnItemId = target.getAttribute('item-id');
+            if (this.draggedItemId !== droppedOnItemId) {
+                const list = getList(this._listId);
+                const draggedIndex = list.items.findIndex(item => item.id === this.draggedItemId);
+                const droppedOnIndex = list.items.findIndex(item => item.id === droppedOnItemId);
+                const [draggedItem] = list.items.splice(draggedIndex, 1);
+                list.items.splice(droppedOnIndex, 0, draggedItem);
+                updateList(this._listId, list);
+                this.render();
+            }
+        }
+    }
+
+    handleDragEnd(e) {
+        const target = e.target.closest('todo-item');
+        if(target) {
+            target.classList.remove('dragging');
+        }
+        this.draggedItemId = null;
+    }
+
+    addItem() {
+        const input = this.shadowRoot.getElementById('new-item-text');
+        const text = input.value.trim();
+        if (text) {
+            const list = getList(this._listId);
+            const newItem = {
+                id: `item-${Date.now()}`,
+                text,
+                completed: false,
+            };
+            list.items.push(newItem);
+            updateList(this._listId, list);
+            input.value = '';
+            this.render();
+        }
+    }
+
+    toggleItem(itemId) {
+        const list = getList(this._listId);
+        const item = list.items.find(i => i.id === itemId);
+        if (item) {
+            item.completed = !item.completed;
+            updateList(this._listId, list);
+            this.render();
+        }
+    }
+
+    updateItemText(itemId, newText) {
+        const list = getList(this._listId);
+        const item = list.items.find(i => i.id === itemId);
+        if (item) {
+            item.text = newText;
+            updateList(this._listId, list);
+            const todoItemElement = this.shadowRoot.querySelector(`todo-item[item-id="${itemId}"]`);
+            if (todoItemElement) {
+                todoItemElement.setAttribute('text', newText);
+            }
+        }
+    }
+
+    enterListNameEditMode() {
+        const h1 = this.shadowRoot.querySelector('h1');
+        const list = getList(this._listId);
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = list.name;
+        input.classList.add('list-name-input');
+        h1.replaceWith(input);
+        input.focus();
+
+        const finishEditing = () => {
+            const newName = input.value.trim();
+            if (newName && newName !== list.name) {
+                list.name = newName;
+                updateList(this._listId, list);
+            }
+            this.render();
+        };
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                finishEditing();
+            }
+        });
+
+        input.addEventListener('blur', finishEditing);
+    }
+
+    deleteList() {
+        if (confirm('Are you sure you want to delete this list?')) {
+            deleteList(this._listId);
+            navigate('/');
+        }
+    }
+
+    deleteItem(itemId) {
+        const list = getList(this._listId);
+        list.items = list.items.filter(item => item.id !== itemId);
+        updateList(this._listId, list);
+        this.render();
+    }
+}
+
+customElements.define('todo-list-view', TodoListView);
