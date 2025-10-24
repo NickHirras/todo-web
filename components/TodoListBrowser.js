@@ -103,7 +103,7 @@ class TodoListBrowser extends HTMLElement {
             <div>
                 <h1>My TODO Lists</h1>
                 <div class="create-new">
-                    <input type="text" id="new-list-name" placeholder="Enter new list name">
+                    <input type="text" id="new-list-name" placeholder="Enter new list name" autocomplete="off">
                     <button id="create-list-btn">Create List</button>
                 </div>
                 <ul>

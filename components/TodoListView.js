@@ -143,7 +143,7 @@ class TodoListView extends HTMLElement {
                     </div>
                 </div>
                 <div class="add-item">
-                    <input type="text" id="new-item-text" placeholder="Add a new item">
+                    <input type="text" id="new-item-text" placeholder="Add a new item" autocomplete="off">
                     <button id="add-item-btn">Add</button>
                 </div>
                 <div id="pending-items">
@@ -226,6 +226,7 @@ class TodoListView extends HTMLElement {
             updateList(this._listId, list);
             input.value = '';
             this.render();
+            this.shadowRoot.getElementById('new-item-text').focus();
         }
     }
 
