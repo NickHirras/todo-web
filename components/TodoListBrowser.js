@@ -52,52 +52,97 @@ class TodoListBrowser extends HTMLElement {
                 :host {
                     display: block;
                 }
+                h1 {
+                    margin-bottom: 2rem;
+                    color: var(--md-sys-color-on-surface, #1A1C1E);
+                    font: var(--md-sys-typescale-headline-large, 400 32px/40px 'Roboto Flex');
+                }
                 ul {
                     list-style: none;
                     padding: 0;
+                    animation: fadeIn 0.3s cubic-bezier(0.2, 0, 0, 1);
+                }
+                @keyframes fadeIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(8px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
                 }
                 li {
-                    background-color: white;
-                    padding: 15px;
-                    margin-bottom: 10px;
-                    border-radius: 5px;
-                    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    background-color: var(--md-sys-color-surface-container, #F2F1F9);
+                    padding: 20px;
+                    margin-bottom: 12px;
+                    border-radius: 16px;
+                    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.08), 0px 2px 8px rgba(0, 0, 0, 0.12);
                     cursor: pointer;
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
+                    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+                    font: var(--md-sys-typescale-body-large, 400 16px/24px 'Roboto Flex');
                 }
                 li:hover {
-                    background-color: #f0f0f0;
+                    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.08), 0px 4px 12px rgba(0, 0, 0, 0.12);
+                    transform: translateY(-2px);
+                }
+                li:active {
+                    transform: translateY(0) scale(0.98);
+                }
+                .list-name {
+                    flex-grow: 1;
+                    color: var(--md-sys-color-on-surface-container, #1C1B1F);
+                    font-weight: 500;
                 }
                 .create-new {
                     display: flex;
-                    gap: 10px;
-                    margin-bottom: 1rem;
+                    gap: 12px;
+                    margin-bottom: 2rem;
+                    background: var(--md-sys-color-surface-container, #F2F1F9);
+                    padding: 8px;
+                    border-radius: 24px;
+                    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.08), 0px 2px 8px rgba(0, 0, 0, 0.12);
                 }
                 .edit-icon, .delete-icon {
                     visibility: hidden;
                     cursor: pointer;
-                    fill: #888;
+                    fill: var(--md-sys-color-on-surface-variant, #43474E);
+                    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+                    padding: 8px;
+                    border-radius: 50%;
+                }
+                .edit-icon:hover, .delete-icon:hover {
+                    background: var(--md-sys-color-surface-variant, #DFE2EB);
+                    transform: scale(1.1);
                 }
                 .icons {
                     display: flex;
-                    gap: 10px;
+                    gap: 8px;
                 }
                 li:hover .edit-icon, li:hover .delete-icon {
                     visibility: visible;
                 }
                 .list-name-input {
-                    font-size: 1em;
+                    font: var(--md-sys-typescale-body-large, 400 16px/24px 'Roboto Flex');
+                    font-weight: 500;
                     border: none;
                     padding: 0;
                     flex-grow: 1;
+                    background: transparent;
+                    color: var(--md-sys-color-on-surface-container, #1C1B1F);
+                    outline: none;
+                    width: 100%;
                 }
                 .dragging {
-                    opacity: 0.5;
+                    opacity: 0.5 !important;
+                    transform: scale(0.95);
                 }
                 .drag-over {
-                    background-color: #e0e0e0;
+                    background-color: var(--md-sys-color-secondary-container, #D9E6ED) !important;
+                    border: 2px dashed var(--md-sys-color-primary, #006EFF);
                 }
             </style>
             <div>
@@ -186,7 +231,7 @@ class TodoListBrowser extends HTMLElement {
         const li = this.shadowRoot.querySelector(`li[data-id="${listId}"]`);
         const listNameSpan = li.querySelector('.list-name');
         const currentName = listNameSpan.textContent;
-        
+
         const input = document.createElement('input');
         input.type = 'text';
         input.value = currentName;

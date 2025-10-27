@@ -75,44 +75,79 @@ class TodoItem extends HTMLElement {
             <style>
                 li {
                     list-style: none;
-                    padding: 15px;
-                    margin-bottom: 10px;
-                    border-radius: 5px;
-                    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    padding: 16px;
+                    margin-bottom: 12px;
+                    border-radius: 16px;
+                    background: var(--md-sys-color-surface-container, #F2F1F9);
+                    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.08), 0px 2px 8px rgba(0, 0, 0, 0.12);
                     display: flex;
                     align-items: center;
-                    gap: 15px;
+                    gap: 16px;
                     cursor: move;
+                    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+                    font: var(--md-sys-typescale-body-large, 400 16px/24px 'Roboto Flex');
+                    color: var(--md-sys-color-on-surface, #1A1C1E);
+                }
+                li:hover {
+                    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.08), 0px 4px 12px rgba(0, 0, 0, 0.12);
+                    transform: translateY(-2px);
+                }
+                li:active {
+                    transform: translateY(0);
                 }
                 .completed {
                     text-decoration: line-through;
-                    color: #888;
+                    color: var(--md-sys-color-on-surface-variant, #43474E);
+                    opacity: 0.6;
                 }
                 input[type="checkbox"] {
-                    width: 20px;
-                    height: 20px;
+                    width: 24px;
+                    height: 24px;
                     cursor: pointer;
+                    accent-color: var(--md-sys-color-primary, #006EFF);
+                    flex-shrink: 0;
                 }
                 span {
                     cursor: pointer;
                     flex-grow: 1;
+                    word-break: break-word;
                 }
                 input[type="text"] {
                     flex-grow: 1;
-                    font-size: 1em;
+                    font: var(--md-sys-typescale-body-large, 400 16px/24px 'Roboto Flex');
                     border: none;
                     padding: 0;
+                    background: transparent;
+                    color: var(--md-sys-color-on-surface, #1A1C1E);
+                    outline: none;
+                    width: 100%;
                 }
                 .delete-icon {
                     visibility: hidden;
                     cursor: pointer;
-                    fill: #888;
+                    fill: var(--md-sys-color-error, #BA1A1A);
+                    flex-shrink: 0;
+                    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
                 }
                 li:hover .delete-icon {
                     visibility: visible;
                 }
+                .delete-icon:hover {
+                    fill: var(--md-sys-color-error, #BA1A1A);
+                    transform: scale(1.1);
+                }
+                @keyframes slideIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(-8px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
             </style>
-            <li class="${isChecked ? 'completed' : ''}" draggable="true">
+            <li class="${isChecked ? 'completed' : ''}" draggable="true" style="animation: slideIn 0.2s cubic-bezier(0.2, 0, 0, 1);">
                 <input type="checkbox" ${isChecked ? 'checked' : ''}>
                 <span>${text}</span>
                 <svg class="delete-icon" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>

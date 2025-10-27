@@ -82,55 +82,98 @@ class TodoListView extends HTMLElement {
                     display: block;
                 }
                 #back-to-lists {
-                    display: inline-block;
-                    margin-bottom: 1rem;
-                    color: #007bff;
+                    display: inline-flex;
+                    align-items: center;
+                    margin-bottom: 1.5rem;
+                    color: var(--md-sys-color-primary, #006EFF);
                     text-decoration: none;
                     cursor: pointer;
+                    font: var(--md-sys-typescale-label-large, 500 14px/20px 'Roboto Flex');
+                    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
                 }
                 #back-to-lists:hover {
-                    text-decoration: underline;
+                    opacity: 0.8;
+                    transform: translateX(-4px);
+                }
+                #back-to-lists:active {
+                    transform: translateX(0);
                 }
                 .add-item {
                     display: flex;
-                    gap: 10px;
-                    margin-bottom: 1rem;
+                    gap: 12px;
+                    margin-bottom: 2rem;
+                    background: var(--md-sys-color-surface-container, #F2F1F9);
+                    padding: 8px;
+                    border-radius: 24px;
+                    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.08), 0px 2px 8px rgba(0, 0, 0, 0.12);
                 }
                 .title-container {
                     display: flex;
                     align-items: center;
                     justify-content: space-between;
+                    margin-bottom: 2rem;
+                    padding: 8px 0;
                 }
                 .icons {
                     display: flex;
-                    gap: 10px;
+                    gap: 8px;
                 }
                 #edit-list-name-btn, #delete-list-btn {
                     visibility: hidden;
                     cursor: pointer;
-                    fill: #888;
+                    fill: var(--md-sys-color-on-surface-variant, #43474E);
+                    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+                    padding: 8px;
+                    border-radius: 50%;
+                }
+                #edit-list-name-btn:hover, #delete-list-btn:hover {
+                    background: var(--md-sys-color-surface-variant, #DFE2EB);
+                    transform: scale(1.1);
                 }
                 .title-container:hover #edit-list-name-btn, .title-container:hover #delete-list-btn {
                     visibility: visible;
                 }
                 h1 {
                     margin: 0.67em 0;
+                    color: var(--md-sys-color-on-surface, #1A1C1E);
                 }
                 .list-name-input {
-                    font-size: 2em;
-                    font-weight: bold;
+                    font: var(--md-sys-typescale-headline-large, 400 32px/40px 'Roboto Flex');
+                    font-weight: 500;
                     border: none;
                     padding: 0;
                     margin: 0.67em 0;
+                    background: transparent;
+                    color: var(--md-sys-color-on-surface, #1A1C1E);
+                    outline: none;
+                    width: 100%;
                 }
                 h2 {
-                    margin-top: 2rem;
+                    margin-top: 2.5rem;
+                    margin-bottom: 1rem;
+                    color: var(--md-sys-color-on-surface-variant, #43474E);
+                    font: var(--md-sys-typescale-headline-small, 500 24px/32px 'Roboto Flex');
                 }
                 .dragging {
-                    opacity: 0.5;
+                    opacity: 0.5 !important;
+                    transform: scale(0.95);
                 }
                 .drag-over {
-                    background-color: #f0f0f0;
+                    background-color: var(--md-sys-color-secondary-container, #D9E6ED) !important;
+                    border: 2px dashed var(--md-sys-color-primary, #006EFF);
+                }
+                #pending-items, #completed-items {
+                    animation: fadeIn 0.3s cubic-bezier(0.2, 0, 0, 1);
+                }
+                @keyframes fadeIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(8px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
                 }
             </style>
             <div>
