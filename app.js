@@ -1,3 +1,4 @@
+import './storage.js';
 import './components/TodoListBrowser.js';
 
 const app = document.getElementById('app');
