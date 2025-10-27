@@ -1,6 +1,5 @@
 import { navigate } from '../app.js';
 import { getList, updateList, deleteList } from '../storage.js';
-import './TodoItem.js';
 
 class TodoListView extends HTMLElement {
     constructor() {
@@ -8,6 +7,7 @@ class TodoListView extends HTMLElement {
         this.attachShadow({ mode: 'open' });
         this._listId = null;
         this.draggedItemId = null;
+        this._todoItemLoaded = false;
 
         this.shadowRoot.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && e.target.id === 'new-item-text') {
@@ -16,13 +16,15 @@ class TodoListView extends HTMLElement {
         });
 
         this.shadowRoot.addEventListener('click', (e) => {
-            if (e.target.id === 'add-item-btn') {
+            if (e.target.id === 'add-item-btn' || e.target.closest('#add-item-btn')) {
                 this.addItem();
-            } else if (e.target.id === 'edit-list-name-btn') {
+            } else if (e.target.id === 'edit-list-name-btn' || e.target.closest('#edit-list-name-btn')) {
+                e.stopPropagation(); // Prevent any parent handlers
                 this.enterListNameEditMode();
-            } else if (e.target.id === 'delete-list-btn') {
+            } else if (e.target.id === 'delete-list-btn' || e.target.closest('#delete-list-btn')) {
+                e.stopPropagation(); // Prevent any parent handlers
                 this.deleteList();
-            } else if (e.target.id === 'back-to-lists') {
+            } else if (e.target.id === 'back-to-lists' || e.target.closest('#back-to-lists')) {
                 e.preventDefault();
                 navigate('/');
             }
@@ -53,19 +55,24 @@ class TodoListView extends HTMLElement {
         return ['list-id'];
     }
 
-    attributeChangedCallback(name, oldValue, newValue) {
+    async attributeChangedCallback(name, oldValue, newValue) {
         if (name === 'list-id') {
             this._listId = newValue;
-            this.render();
+            await this.render();
         }
     }
 
-    connectedCallback() {
+    async connectedCallback() {
+        // Lazy-load TodoItem component only when needed
+        if (!this._todoItemLoaded) {
+            await import('./TodoItem.js');
+            this._todoItemLoaded = true;
+        }
         this.render();
         this.shadowRoot.getElementById('new-item-text').focus();
     }
 
-    render() {
+    async render() {
         const list = getList(this._listId);
 
         if (!list) {
@@ -102,10 +109,54 @@ class TodoListView extends HTMLElement {
                     display: flex;
                     gap: 12px;
                     margin-bottom: 2rem;
-                    background: var(--md-sys-color-surface-container, #F2F1F9);
-                    padding: 8px;
-                    border-radius: 24px;
+                }
+                .material-input {
+                    flex: 1;
+                    background-color: var(--md-sys-color-surface, #FAFAFF);
+                    border: 1px solid var(--md-sys-color-outline, #73777F);
+                    border-radius: var(--md-sys-shape-corner-medium, 16px);
+                    padding: 14px 16px;
+                    font: var(--md-sys-typescale-body-large, 400 16px/24px 'Roboto Flex');
+                    color: var(--md-sys-color-on-surface, #1A1C1E);
+                    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+                    width: 100%;
+                    min-width: 0;
+                }
+                .material-input:hover {
+                    border-color: var(--md-sys-color-on-surface, #1A1C1E);
+                }
+                .material-input:focus {
+                    outline: none;
+                    border-color: var(--md-sys-color-primary, #006EFF);
+                    border-width: 2px;
+                    padding: 13px 15px;
+                }
+                .material-input::placeholder {
+                    color: var(--md-sys-color-on-surface-variant, #43474E);
+                }
+                .material-button {
+                    background-color: var(--md-sys-color-primary, #006EFF);
+                    color: var(--md-sys-color-on-primary, #FFFFFF);
+                    border: none;
+                    padding: 12px 24px;
+                    border-radius: var(--md-sys-shape-corner-large, 24px);
+                    cursor: pointer;
+                    font: var(--md-sys-typescale-label-large, 500 14px/20px 'Roboto Flex');
+                    font-weight: 500;
+                    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
                     box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.08), 0px 2px 8px rgba(0, 0, 0, 0.12);
+                    min-height: 40px;
+                    white-space: nowrap;
+                }
+                .material-button:hover {
+                    background-color: var(--md-sys-color-primary, #006EFF);
+                    opacity: 0.92;
+                    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.08), 0px 4px 12px rgba(0, 0, 0, 0.12);
+                    transform: translateY(-1px);
+                }
+                .material-button:active {
+                    box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.08), 0px 2px 8px rgba(0, 0, 0, 0.12);
+                    transform: translateY(0);
                 }
                 .title-container {
                     display: flex;
@@ -181,13 +232,17 @@ class TodoListView extends HTMLElement {
                 <div class="title-container">
                     <h1>${list.name}</h1>
                     <div class="icons">
-                        <svg id="edit-list-name-btn" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t27 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
-                        <svg id="delete-list-btn" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                        <button id="edit-list-name-btn" class="icon-button" aria-label="Edit list name">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t27 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>
+                        </button>
+                        <button id="delete-list-btn" class="icon-button" aria-label="Delete list">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+                        </button>
                     </div>
                 </div>
                 <div class="add-item">
-                    <input type="text" id="new-item-text" placeholder="Add a new item" autocomplete="off">
-                    <button id="add-item-btn">Add</button>
+                    <input type="text" id="new-item-text" class="material-input" placeholder="Add a new item" autocomplete="off">
+                    <button id="add-item-btn" class="material-button">Add</button>
                 </div>
                 <div id="pending-items">
                     ${pendingItems.map(item => `<todo-item item-id="${item.id}" text="${item.text}" ${item.completed ? 'checked' : ''}></todo-item>`).join('')}

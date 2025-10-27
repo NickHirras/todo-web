@@ -1,5 +1,4 @@
 import './components/TodoListBrowser.js';
-import './components/TodoListView.js';
 
 const app = document.getElementById('app');
 
@@ -8,16 +7,27 @@ const routes = {
     '/{id}': 'todo-list-view',
 };
 
+// Cache for loaded components to avoid re-loading
+const loadedComponents = {
+    'TodoListView': false,
+    'TodoItem': false
+};
+
 const navigate = (path) => {
     window.history.pushState({}, path, window.location.origin + path);
     render(path);
 };
 
-const render = (path) => {
+const render = async (path) => {
     const idMatch = path.match(/^\/([a-zA-Z0-9_-]+)$/);
     let element = '';
 
     if (idMatch) {
+        // Lazy-load TodoListView component only when needed
+        if (!loadedComponents['TodoListView']) {
+            await import('./components/TodoListView.js');
+            loadedComponents['TodoListView'] = true;
+        }
         element = document.createElement('todo-list-view');
         element.setAttribute('list-id', idMatch[1]);
     } else if (path === '/') {

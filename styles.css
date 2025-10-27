@@ -195,3 +195,81 @@ li:hover {
     color: var(--md-sys-color-on-surface-variant);
     opacity: 0.6;
 }
+
+/* Material 3 styled icon buttons */
+.icon-button {
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    padding: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.icon-button:hover {
+    background: var(--md-sys-color-surface-variant);
+}
+
+.icon-button svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+/* Material 3 styled input fields */
+.material-input {
+    background-color: var(--md-sys-color-surface);
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-medium);
+    padding: 14px 16px;
+    font: var(--md-sys-typescale-body-large);
+    color: var(--md-sys-color-on-surface);
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    width: 100%;
+}
+
+.material-input:hover {
+    border-color: var(--md-sys-color-on-surface);
+}
+
+.material-input:focus {
+    outline: none;
+    border-color: var(--md-sys-color-primary);
+    border-width: 2px;
+    padding: 13px 15px;
+}
+
+.material-input::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Material 3 styled buttons */
+.material-button {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--md-sys-shape-corner-large);
+    cursor: pointer;
+    font: var(--md-sys-typescale-label-large);
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    box-shadow: var(--md-sys-elevation-1);
+    min-height: 40px;
+}
+
+.material-button:hover {
+    background-color: var(--md-sys-color-primary);
+    opacity: 0.92;
+    box-shadow: var(--md-sys-elevation-2);
+    transform: translateY(-1px);
+}
+
+.material-button:active {
+    box-shadow: var(--md-sys-elevation-1);
+    transform: translateY(0);
+}

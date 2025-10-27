@@ -6,8 +6,285 @@
     <title>TODO Lists</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,100..1000&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+    <style>
+/* Material 3 Expressive Design System */
+:root {
+    /* Primary Colors - Vibrant Blue */
+    --md-sys-color-primary: #006EFF;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #DCE7FF;
+    --md-sys-color-on-primary-container: #001945;
+
+    /* Secondary Colors - Teal */
+    --md-sys-color-secondary: #556572;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #D9E6ED;
+    --md-sys-color-on-secondary-container: #141F28;
+
+    /* Tertiary Colors - Purple */
+    --md-sys-color-tertiary: #7E5260;
+    --md-sys-color-on-tertiary: #FFFFFF;
+    --md-sys-color-tertiary-container: #FFD8E3;
+    --md-sys-color-on-tertiary-container: #31101B;
+
+    /* Error Colors */
+    --md-sys-color-error: #BA1A1A;
+    --md-sys-color-on-error: #FFFFFF;
+    --md-sys-color-error-container: #FFDAD6;
+    --md-sys-color-on-error-container: #410002;
+
+    /* Neutral Colors */
+    --md-sys-color-surface: #FAFAFF;
+    --md-sys-color-on-surface: #1A1C1E;
+    --md-sys-color-surface-container: #F2F1F9;
+    --md-sys-color-on-surface-container: #1C1B1F;
+
+    /* Surface Variants */
+    --md-sys-color-surface-variant: #DFE2EB;
+    --md-sys-color-on-surface-variant: #43474E;
+
+    /* Outline */
+    --md-sys-color-outline: #73777F;
+    --md-sys-color-outline-variant: #C3C7CF;
+
+    /* Elevation Shadows - Expressive */
+    --md-sys-elevation-1: 0px 1px 2px rgba(0, 0, 0, 0.08), 0px 2px 8px rgba(0, 0, 0, 0.12);
+    --md-sys-elevation-2: 0px 2px 4px rgba(0, 0, 0, 0.08), 0px 4px 12px rgba(0, 0, 0, 0.12);
+    --md-sys-elevation-3: 0px 4px 8px rgba(0, 0, 0, 0.08), 0px 8px 24px rgba(0, 0, 0, 0.12);
+
+    /* Shape Tokens - More Rounded */
+    --md-sys-shape-corner-extra-small: 8px;
+    --md-sys-shape-corner-small: 12px;
+    --md-sys-shape-corner-medium: 16px;
+    --md-sys-shape-corner-large: 24px;
+    --md-sys-shape-corner-extra-large: 32px;
+
+    /* Typography Scale */
+    --md-sys-typescale-display-large: 400 57px/64px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-display-medium: 400 45px/52px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-display-small: 400 36px/44px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-headline-large: 400 32px/40px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-headline-medium: 500 28px/36px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-headline-small: 500 24px/32px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-title-large: 500 22px/28px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-title-medium: 500 16px/24px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-title-small: 500 14px/20px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-body-large: 400 16px/24px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-body-medium: 400 14px/20px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-body-small: 400 12px/16px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-label-large: 500 14px/20px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-label-medium: 500 12px/16px 'Roboto Flex', 'Roboto', sans-serif;
+    --md-sys-typescale-label-small: 500 11px/16px 'Roboto Flex', 'Roboto', sans-serif;
+}
+
+/* General Styles */
+body {
+    font-family: 'Roboto Flex', 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, var(--md-sys-color-surface) 0%, var(--md-sys-color-surface-container) 100%);
+    color: var(--md-sys-color-on-surface);
+    margin: 0;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+#app {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 1rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    #app {
+        margin: 1rem;
+        padding: 0.5rem;
+    }
+}
+
+/* Headings */
+h1, h2 {
+    color: var(--md-sys-color-on-surface);
+    font-family: 'Roboto Flex', 'Roboto', sans-serif;
+}
+
+h1 {
+    font: var(--md-sys-typescale-headline-large);
+}
+
+h2 {
+    font: var(--md-sys-typescale-headline-medium);
+}
+
+/* Buttons - Material 3 Filled Button Style */
+button {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--md-sys-shape-corner-large);
+    cursor: pointer;
+    font: var(--md-sys-typescale-label-large);
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    box-shadow: var(--md-sys-elevation-1);
+    min-height: 40px;
+    text-transform: none;
+}
+
+button:hover {
+    background-color: var(--md-sys-color-primary);
+    opacity: 0.92;
+    box-shadow: var(--md-sys-elevation-2);
+    transform: translateY(-1px);
+}
+
+button:active {
+    box-shadow: var(--md-sys-elevation-1);
+    transform: translateY(0);
+}
+
+button:focus {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+}
+
+/* Input Fields - Material 3 Outlined Style */
+input[type="text"] {
+    width: calc(100% - 32px);
+    padding: 14px 16px;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-medium);
+    font: var(--md-sys-typescale-body-large);
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+input[type="text"]:hover {
+    border-color: var(--md-sys-color-on-surface);
+}
+
+input[type="text"]:focus {
+    outline: none;
+    border-color: var(--md-sys-color-primary);
+    border-width: 2px;
+    padding: 13px 15px;
+}
+
+input[type="text"]::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+/* List Styles */
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    background-color: var(--md-sys-color-surface-container);
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: var(--md-sys-shape-corner-medium);
+    box-shadow: var(--md-sys-elevation-1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+li:hover {
+    box-shadow: var(--md-sys-elevation-2);
+    transform: translateY(-2px);
+}
+
+/* Completed Items */
+.completed {
+    text-decoration: line-through;
+    color: var(--md-sys-color-on-surface-variant);
+    opacity: 0.6;
+}
+
+/* Material 3 styled icon buttons */
+.icon-button {
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    padding: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.icon-button:hover {
+    background: var(--md-sys-color-surface-variant);
+}
+
+.icon-button svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+
+/* Material 3 styled input fields */
+.material-input {
+    background-color: var(--md-sys-color-surface);
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: var(--md-sys-shape-corner-medium);
+    padding: 14px 16px;
+    font: var(--md-sys-typescale-body-large);
+    color: var(--md-sys-color-on-surface);
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    width: 100%;
+}
+
+.material-input:hover {
+    border-color: var(--md-sys-color-on-surface);
+}
+
+.material-input:focus {
+    outline: none;
+    border-color: var(--md-sys-color-primary);
+    border-width: 2px;
+    padding: 13px 15px;
+}
+
+.material-input::placeholder {
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+/* Material 3 styled buttons */
+.material-button {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    border: none;
+    padding: 12px 24px;
+    border-radius: var(--md-sys-shape-corner-large);
+    cursor: pointer;
+    font: var(--md-sys-typescale-label-large);
+    font-weight: 500;
+    transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    box-shadow: var(--md-sys-elevation-1);
+    min-height: 40px;
+}
+
+.material-button:hover {
+    background-color: var(--md-sys-color-primary);
+    opacity: 0.92;
+    box-shadow: var(--md-sys-elevation-2);
+    transform: translateY(-1px);
+}
+
+.material-button:active {
+    box-shadow: var(--md-sys-elevation-1);
+    transform: translateY(0);
+}
+    </style>
 </head>
 <body>
     <div id="app"></div>
